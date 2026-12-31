@@ -77,104 +77,55 @@ function getParams() {
 }
 
 /**
- * Using the comparison operator, compare two versions
- *
- * @param {string} comparison
+ * Compare two release versions, treating omitted components as zero.
  * @param {string} versionA
+ * @param {string} comparison
  * @param {string} versionB
+ * @returns {boolean}
  */
 function ifVersion(versionA, comparison, versionB) {
-  var verA = getVersion(versionA);
-  var verB = getVersion(versionB);
-
-  if (!verA) {
-    throw '"' + verA + '" is not a valid semver version';
-  }
-  if (!verB) {
-    throw '"' + verB + '" is not a valid semver version';
-  }
+  var a = getVersion(versionA);
+  var b = getVersion(versionB);
+  var order = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
   switch (comparison) {
     case "-eq":
-      return equalTo(verA, verB);
+      return order === 0;
     case "-ne":
-      return equalTo(verA, verB) === false;
+      return order !== 0;
     case "-gt":
-      return greaterThan(verA, verB);
+      return order > 0;
     case "-ge":
-      return equalTo(verA, verB) || greaterThan(verA, verB);
+      return order >= 0;
     case "-lt":
-      return lessThan(verA, verB);
+      return order < 0;
     case "-le":
-      return equalTo(verA, verB) || lessThan(verA, verB);
+      return order <= 0;
+    default:
+      throw new Error('Invalid comparison operator "' + comparison + '"');
   }
-
-  throw 'Invalid comparison operator "' + comparison + '"';
 }
 
-/**
- * @typedef {Object} SemVer - Semantic Version (https://semver.org)
- * @property {number} major - version with incompatible api changes
- * @property {number} minor - version with new functionality but backwards compatible
- * @property {number} patch - version with backwards-compatible bug fixes
- */
-
-/**
- * Given a semver string return an object with the major, minor and patch broken out
- *
- * @param {string} version
- * @returns {SemVer}
- */
 function getVersion(version) {
-  var versionRegex = /^v?([\d]+)\.?([\d]+)?\.?([\d]+)?/;
-  var matches = versionRegex.exec(version);
-  if (matches && matches.length === 4) {
-    /** @type SemVer */
-    var versionObj = {};
-    versionObj.major = parseInt(matches[1], 10) || 0;
-    versionObj.minor = parseInt(matches[2], 10) || 0;
-    versionObj.patch = parseInt(matches[3], 10) || 0;
-    return versionObj;
+  var match = /^v?(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(?:\.(0|[1-9]\d*))?$/.exec(
+    version
+  );
+  if (match) {
+    var parts = [
+      Number(match[1]),
+      Number(match[2] || 0),
+      Number(match[3] || 0),
+    ];
+    // The pattern guarantees unsigned integers. Node 0.6 lacks isSafeInteger.
+    if (
+      parts.every(function (part) {
+        return part <= 9007199254740991;
+      })
+    ) {
+      return parts;
+    }
   }
-  return null;
-}
-
-/**
- * Is Version A equal to Version B
- *
- * @param {SemVer} a
- * @param {SemVer} b
- */
-function equalTo(a, b) {
-  return a.major === b.major && b.minor === b.minor && a.patch === b.patch;
-}
-
-/**
- * Is Version A greater than Version B
- *
- * @param {SemVer} a
- * @param {SemVer} b
- */
-function greaterThan(a, b) {
-  return (
-    a.major > b.major ||
-    (a.major === b.major && a.minor > b.minor) ||
-    (a.major === b.major && a.minor === b.minor && a.patch > b.patch)
-  );
-}
-
-/**
- * Is Version A less than Version B
- *
- * @param {SemVer} a
- * @param {SemVer} b
- */
-function lessThan(a, b) {
-  return (
-    a.major < b.major ||
-    (a.major === b.major && a.minor < b.minor) ||
-    (a.major === b.major && a.minor === b.minor && a.patch < b.patch)
-  );
+  throw new Error('"' + version + '" is not a valid release version');
 }
 
 run();

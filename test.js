@@ -1,32 +1,52 @@
 var assert = require("assert");
 var ifVer = require("./index");
 
-// happy paths
-assert.ok(ifVer.ifVersion("0.4", "-eq", "0.4"), "0.4=0.4 failed");
-assert.ok(ifVer.ifVersion("0.8", "-gt", "0.4"), "0.8>0.4 failed");
-assert.ok(ifVer.ifVersion("0.4.1", "-gt", "0.4.0"), "0.4.1>0.4.0 failed");
-assert.ok(ifVer.ifVersion("0.4", "-lt", "0.8"), "0.4<0.8 failed");
-assert.ok(ifVer.ifVersion("0.4.0", "-lt", "0.4.1"), "0.4.0<0.4.1 failed");
-assert.ok(ifVer.ifVersion("4", "-gt", "0.4"), "4=0.4 failed");
-assert.ok(ifVer.ifVersion("4.1", "-lt", "4.10"), "4.1<4.10 failed");
-assert.ok(ifVer.ifVersion("4.1", "-ge", "4.1"), "4.1>=4.1 failed");
-assert.ok(ifVer.ifVersion("4.1", "-ge", "4.2"), "4.1>=4.2 failed");
-assert.ok(ifVer.ifVersion("4.1", "-le", "4.1"), "4.1>=4.1 failed");
-assert.ok(ifVer.ifVersion("4.1", "-le", "4.0"), "4.1>=4.0 failed");
-assert.ok(ifVer.ifVersion("0.4.1", "-ge", "0.4.0"), "0.4.1>0.4.0 failed");
-assert.ok(ifVer.ifVersion("0.4.0", "-le", "0.4.1"));
-assert.ok(ifVer.ifVersion("0.4.0", "-ne", "0.4.1"), "0.4.0!=0.4.1 failed");
+var compare = ifVer.ifVersion;
+var operators = ["-eq", "-ne", "-gt", "-ge", "-lt", "-le"];
+function check(a, b, expected) {
+  operators.forEach(function (op, i) {
+    assert.strictEqual(compare(a, op, b), expected[i], [a, op, b].join(" "));
+  });
+}
 
-// failures
+check("v4", "4.0.0", [true, false, false, true, false, true]);
+check("0.4.1", "v0.4.1", [true, false, false, true, false, true]);
+[
+  ["3.99.99", "4"],
+  ["4.1", "4.2"],
+  ["4.1", "4.10"],
+  ["4.1.9", "4.2.0"],
+  ["0.4.0", "0.4.1"],
+].forEach(function (pair) {
+  check(pair[0], pair[1], [false, true, false, false, true, true]);
+  check(pair[1], pair[0], [false, true, true, true, false, false]);
+});
+
+[
+  "",
+  "asdf",
+  "4abc",
+  "1..2",
+  "1.",
+  "01",
+  "1.2.3.4",
+  "1.2.3-rc.1",
+  "1.2.3+build",
+  "9007199254740992",
+].forEach(function (bad) {
+  function invalid(err) {
+    return err instanceof Error && err.message.indexOf('"' + bad + '"') !== -1;
+  }
+  assert.throws(function () {
+    compare(bad, "-eq", "4");
+  }, invalid);
+  assert.throws(function () {
+    compare("4", "-eq", bad);
+  }, invalid);
+});
 assert.throws(function () {
-  ifVer.ifVersion("asdf", "-eq", "0.4");
-}, "invalid semver version did not throw an error");
-assert.throws(function () {
-  ifVer.ifVersion("0.4", "asdf", "0.4");
-}, "invalid comparision operator did not throw an error");
-assert.throws(function () {
-  ifVer.ifVersion("0.4", "-eq", "asdf");
-}, "invalid semver version did not throw an error");
+  compare("4", "asdf", "4");
+}, /Invalid comparison operator "asdf"/);
 
 // stub out the process methods and
 // run code as though it was from the command line
