@@ -12,6 +12,10 @@ This is meant to be simple and have zero dependencies, so that it will be very e
 
 ### Installation
 
+The CLI and library support Node.js 0.6.0 and later with no runtime dependencies.
+Run `node test.js` directly to check an older runtime without installing tools.
+For development, use Node.js 24 or 26 with `npm ci`, `npm run lint` and `npm test`.
+
 ```
 npm install if-ver --save-dev
 ```

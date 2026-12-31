@@ -17,10 +17,8 @@
     "usage.txt"
   ],
   "scripts": {
-    "preformat": "prettier --write **.js",
-    "format": "eslint --fix **.js",
-    "prelint": "prettier --check **.js",
-    "lint": "eslint **.js",
+    "format": "eslint . --fix && prettier --write \"**/*.js\"",
+    "lint": "prettier --check \"**/*.js\" && eslint .",
     "test": "node test.js"
   },
   "repository": {
@@ -35,21 +33,17 @@
   ],
   "author": "Markis Taylor <m@rkis.cc>",
   "license": "MIT",
+  "prettier": {
+    "trailingComma": "es5"
+  },
   "bugs": {
     "url": "https://github.com/markis/if-ver/issues"
   },
   "homepage": "https://github.com/markis/if-ver#readme",
   "devDependencies": {
-    "eslint": "^8.5.0",
-    "prettier": "^2.5.1"
-  },
-  "eslintConfig": {
-    "extends": "eslint:recommended",
-    "env": {
-      "browser": false,
-      "commonjs": true,
-      "es6": false,
-      "node": true
-    }
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
   }
 }
