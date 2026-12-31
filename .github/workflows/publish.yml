@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Verify tag matches package version
         run: |
@@ -32,4 +33,4 @@ jobs:
             echo "Expected $expected, got $GITHUB_REF_NAME" >&2
             exit 1
           fi
-      - run: npm publish --access public --provenance
+      - run: npm publish --access public
