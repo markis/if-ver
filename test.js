@@ -48,23 +48,33 @@ assert.throws(function () {
   compare("4", "asdf", "4");
 }, /Invalid comparison operator "asdf"/);
 
-// stub out the process methods and
-// run code as though it was from the command line
-// just to get complete code coverage
+function execute(args, status, message) {
+  var result = require("child_process").spawnSync(process.execPath, args, {
+    cwd: __dirname,
+    encoding: "utf8",
+  });
+  assert.ifError(result.error);
+  assert.strictEqual(
+    result.status,
+    status,
+    args.join(" ") + ": " + result.stderr
+  );
+  assert.strictEqual(result.stdout, "");
+  if (message) {
+    assert.ok(result.stderr.includes(message), result.stderr);
+    assert.ok(result.stderr.includes("Usage: if-ver"), result.stderr);
+  } else {
+    assert.strictEqual(result.stderr, "");
+  }
+}
 
-process.stderr.write = process.exit = function () {};
+execute(["index.js", "-eq", process.version], 0);
+execute(["index.js", "-ne", process.version], 1);
+execute(["index.js"], 2, "Expected");
+execute(["index.js", "-lt", "4", "extra"], 2, "Expected");
+execute(["index.js", "-bad", "4"], 2, "Invalid comparison");
+execute(["index.js", "-eq", "4abc"], 2, '"4abc"');
+execute(["-e", "require('./index')"], 0);
+execute(["-e", "process.argv[1] = '/app/index.js'; require('./index')"], 0);
 
-process.argv = ["", "./index.js", "-gt", "0.1"];
-ifVer.run();
-
-process.argv = ["", "./index.js", "-lt", "1000000"];
-ifVer.run();
-
-process.argv = ["", "./index.js", "-eq", "0.1"];
-ifVer.run();
-
-process.argv = ["", "./index.js"];
-ifVer.run();
-
-// if the script got here, then all tests passed
 console.log("All tests pass");

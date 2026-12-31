@@ -1,7 +1,13 @@
-Usage: if-ver [comparison-operator] [semantic-version]
+Usage: if-ver [comparison-operator] [release-version]
 
 Check installed node version against a requested version using comparison operator.
-The main purpose of this script is make it easier to only run scripts if the version is correct.
+The main purpose of this script is to make it easier to only run scripts if the version is correct.
+
+Use one to three decimal components with an optional leading v.
+Missing components default to zero: 4.2 means 4.2.0, not a wildcard.
+Leading zeros, prerelease labels and build metadata are not accepted.
+
+Exit status: 0 for true, 1 for false, 2 for invalid input.
 
 Comparison operators:
   -eq - is equal to

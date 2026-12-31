@@ -1,79 +1,28 @@
 #!/usr/bin/env node
 
 function run() {
+  var args = process.argv.slice(2);
   try {
-    if (isExecuting()) {
-      var params = getParams();
-      if (params && params.comparison && params.version) {
-        process.exit(
-          ifVersion(process.version, params.comparison, params.version) ? 0 : 1
-        );
-      } else {
-        throw "No parameters specified";
-      }
+    if (args.length !== 2) {
+      throw new Error("Expected a comparison operator and a version");
     }
-  } catch (e) {
-    process.stderr.write(e + "\n\n");
-    printHelp();
-  }
-}
-
-/**
- * Print usage message and exit
- */
-function printHelp() {
-  var fs = require("fs");
-  var path = require("path");
-  fs.readFile(
-    path.resolve(__dirname, "./usage.txt"),
-    "utf-8",
-    function (err, contents) {
-      process.stderr.write(contents + "\n");
-      process.exit(0);
+    process.exitCode = ifVersion(process.version, args[0], args[1]) ? 0 : 1;
+  } catch (err) {
+    process.exitCode = 2;
+    process.stderr.write(err.message + "\n\n");
+    try {
+      process.stderr.write(
+        require("fs").readFileSync(
+          require("path").join(__dirname, "usage.txt"),
+          "utf8"
+        )
+      );
+    } catch (readError) {
+      process.stderr.write(
+        "Cannot read usage.txt: " + readError.message + "\n"
+      );
     }
-  );
-}
-
-/**
- * Is the script executing or is this being 'required' into another script
- *
- * @returns {boolean}
- */
-function isExecuting() {
-  var scriptName = "/index.js";
-  var binName = "/if-ver";
-  var script = process.argv[1];
-  return (
-    (script &&
-      script.substr(script.length - scriptName.length) === scriptName) ||
-    script.substr(script.length - binName.length) === binName
-  );
-}
-
-/**
- * @typedef {Object} Params - If-Ver Parameters
- * @property {string} comparison - Comparison operator - gt, eq, lt, etc.
- * @property {string} version - Semantic version - 4, 8.5.0, etc.
- */
-
-/**
- * Check and convert process.argv into valid parameters
- *
- * @returns {Params}
- */
-function getParams() {
-  var args = process.argv;
-  var params = {
-    comparison: "",
-    version: "",
-  };
-
-  if (args.length == 4) {
-    params.comparison = args[2];
-    params.version = args[3];
   }
-
-  return params;
 }
 
 /**
@@ -128,7 +77,9 @@ function getVersion(version) {
   throw new Error('"' + version + '" is not a valid release version');
 }
 
-run();
+if (require.main === module) {
+  run();
+}
 
 module.exports = {
   ifVersion: ifVersion,
