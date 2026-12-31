@@ -25,9 +25,12 @@ function run() {
       );
     }
   }
-  // Early Node releases ignore process.exitCode.
+  // Early Node releases ignore process.exitCode. Wait for pending stderr
+  // writes (notably Windows pipes) before setting their exit status.
   if (/^v0\.([6-9]|10|11)\./.test(runtime)) {
-    process.exit(status);
+    process.once("exit", function () {
+      process.exit(status);
+    });
   } else {
     process.exitCode = status;
   }
