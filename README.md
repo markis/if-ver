@@ -42,7 +42,7 @@ The examples use a POSIX shell and skip the command on any nonzero status.
 To propagate errors while skipping only a false comparison, use:
 
 ```sh
-if if-ver -ge 4.2; then
+if if-ver -ge 22.2; then
   tsc
 else
   status=$?
@@ -53,7 +53,7 @@ fi
 ### package.json usage
 ```json
 "scripts": {
-  "test": "if-ver -ge 4 || exit 0; run-node-4-thing"
+  "test": "if-ver -ge 22 || exit 0; run-node-22-thing"
 }
 ```
 
@@ -70,30 +70,38 @@ Similar to the bash comparison operators:
 
 ## Examples:
 
-  Only run eslint if node version is at least 4 (else do nothing):
+  Only run eslint if node version is at least 22 (else do nothing):
   ```json
   "scripts": {
-    "lint": "if-ver -ge 4 || exit 0; eslint *.js"
+    "lint": "if-ver -ge 22 || exit 0; eslint *.js"
   }
   ```
 
-  Only compile typescript if node version is at least 4.2 (else do nothing):
+  Only compile typescript if node version is at least 22.2 (else do nothing):
   ```json
   "scripts": {
-    "build": "if-ver -ge 4.2 || exit 0; tsc"
+    "build": "if-ver -ge 22.2 || exit 0; tsc"
   }
   ```
 
-  Only run webpack if node version is (>= 4.3 && <5) || > 5.10 (else do nothing):
+  Only run webpack if node version is (>= 22.3 && <24) || > 24.10 (else do nothing):
   ```json
   "scripts": {
-    "build": "(if-ver -ge 4.3 && if-ver -lt 5) || if-ver -gt 5.10 || exit 0; webpack"
+    "build": "(if-ver -ge 22.3 && if-ver -lt 24) || if-ver -gt 24.10 || exit 0; webpack"
   }
   ```
 
-  Only run rollup if node version is >= 0.12 (else do nothing):
+  Only run rollup if node version is >= 20.12 (else do nothing):
   ```json
   "scripts": {
-    "build": "if-ver -ge 0.12 || exit 0; rollup -c"
+    "build": "if-ver -ge 20.12 || exit 0; rollup -c"
   }
   ```
+
+## Publishing
+
+Before the first release with this workflow, configure an npm trusted publisher
+for the `if-ver` package: GitHub Actions, owner `markis`, repository `if-ver`,
+workflow filename `publish.yml`, no environment. The workflow uses OIDC, not
+an npm token. Push a `v<version>` tag matching `package.json` to publish after
+lint and all runtime tests pass.
