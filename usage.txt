@@ -20,14 +20,14 @@ Comparison operators:
 
 Examples:
 
-  Only run eslint if node version is at least 4:
+  Only run eslint if node version is at least 22:
 
-  if-ver -ge 4 || exit 0; eslint *.js
+  if-ver -ge 22 || exit 0; eslint *.js
 
-  Only compile typescript if node version is at least 4.2:
+  Only compile typescript if node version is at least 22.2:
 
-  if-ver -ge 4.2 || exit 0; tsc
+  if-ver -ge 22.2 || exit 0; tsc
 
-  Only run webpack if node version is (>= 4.3 && <5) || > 5.10:
+  Only run webpack if node version is (>= 22.3 && <24) || > 24.10:
 
-  (if-ver -ge 4.3 && if-ver -lt 5) || if-ver -gt 5.10 || exit 0; webpack
+  (if-ver -ge 22.3 && if-ver -lt 24) || if-ver -gt 24.10 || exit 0; webpack
