@@ -2,19 +2,34 @@ name: Publish
 
 on:
   push:
-    tags:
-      - 'v*' # Push events to matching v*, i.e. v1.3.1
+    tags: ["v*"]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  verify:
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v1
-      - uses: actions/setup-node@v1
+      - uses: actions/checkout@v7
         with:
-          node-version: 16
-          registry-url: https://registry.npmjs.org/
-      - run: npm ci
-      - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify tag matches package version
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "Expected $expected, got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+      - run: npm publish --access public --provenance
