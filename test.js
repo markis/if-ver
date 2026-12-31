@@ -35,7 +35,7 @@ check("0.4.1", "v0.4.1", [true, false, false, true, false, true]);
   "9007199254740992",
 ].forEach(function (bad) {
   function invalid(err) {
-    return err instanceof Error && err.message.includes('"' + bad + '"');
+    return err instanceof Error && err.message.indexOf('"' + bad + '"') !== -1;
   }
   assert.throws(function () {
     compare(bad, "-eq", "4");

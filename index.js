@@ -116,7 +116,12 @@ function getVersion(version) {
       Number(match[2] || 0),
       Number(match[3] || 0),
     ];
-    if (parts.every(Number.isSafeInteger)) {
+    // The pattern guarantees unsigned integers. Node 0.6 lacks isSafeInteger.
+    if (
+      parts.every(function (part) {
+        return part <= 9007199254740991;
+      })
+    ) {
       return parts;
     }
   }
