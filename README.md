@@ -6,8 +6,8 @@
 
 ## Description
 
-Check installed node version against a requested version using an comparison operator.
-The main purpose of this script is make it easier to only run scripts if the node version is correct.
+Check installed node version against a requested version using a comparison operator.
+The main purpose of this script is to make it easier to only run scripts if the node version is correct.
 This is meant to be simple and have zero dependencies, so that it will be very exportable and versatile.
 
 ### Installation
@@ -23,19 +23,39 @@ yarn add if-ver --dev
 ## Usage
 
 ```bash
-if-ver [comparison-operator] [semantic-version]
+if-ver [comparison-operator] [release-version]
+```
+
+Use one to three decimal components with an optional leading `v`.
+Missing components default to zero: `4.2` means `4.2.0`, not a wildcard.
+Leading zeros, prerelease labels and build metadata are not accepted.
+For the running Node.js executable only, suffixes are ignored:
+`v22.0.0-rc.1` compares as `22.0.0`.
+
+Exit status: 0 for true, 1 for false, 2 for invalid input.
+
+The examples use a POSIX shell and skip the command on any nonzero status.
+To propagate errors while skipping only a false comparison, use:
+
+```sh
+if if-ver -ge 4.2; then
+  tsc
+else
+  status=$?
+  [ "$status" -eq 1 ] || exit "$status"
+fi
 ```
 
 ### package.json usage
 ```json
 "scripts": {
-  "test": "if-ver -gt 4 || exit 0; run-node-4-thing"
+  "test": "if-ver -ge 4 || exit 0; run-node-4-thing"
 }
 ```
 
 ### Comparison operators:
 
-Similar to the bash comparision operators:
+Similar to the bash comparison operators:
 
   * -eq - is equal to
   * -ne - is not equal to
@@ -49,14 +69,14 @@ Similar to the bash comparision operators:
   Only run eslint if node version is at least 4 (else do nothing):
   ```json
   "scripts": {
-    "lint": "if-ver -gt 4 || exit 0; eslint *.js"
+    "lint": "if-ver -ge 4 || exit 0; eslint *.js"
   }
   ```
 
   Only compile typescript if node version is at least 4.2 (else do nothing):
   ```json
   "scripts": {
-    "build": "if-ver -gt 4.2 || exit 0; tsc"
+    "build": "if-ver -ge 4.2 || exit 0; tsc"
   }
   ```
 

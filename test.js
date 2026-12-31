@@ -48,23 +48,45 @@ assert.throws(function () {
   compare("4", "asdf", "4");
 }, /Invalid comparison operator "asdf"/);
 
-// stub out the process methods and
-// run code as though it was from the command line
-// just to get complete code coverage
+// execFile predates spawnSync and works on Node 0.6.
+var runtime = process.version.split(/[-+]/)[0];
+var cases = [
+  [["index.js", "-eq", runtime], 0],
+  [["index.js", "-ne", runtime], 1],
+  [["index.js"], 2, "Expected"],
+  [["index.js", "-lt", "4", "extra"], 2, "Expected"],
+  [["index.js", "-bad", "4"], 2, "Invalid comparison"],
+  [["index.js", "-eq", "4abc"], 2, '"4abc"'],
+  [["-e", "require('./index')"], 0],
+  [["-e", "process.argv[1] = '/app/index.js'; require('./index')"], 0],
+];
 
-process.stderr.write = process.exit = function () {};
+function next() {
+  if (!cases.length) {
+    console.log("All tests pass");
+    return;
+  }
+  var test = cases.shift();
+  require("child_process").execFile(
+    process.execPath,
+    test[0],
+    { cwd: __dirname },
+    function (err, stdout, stderr) {
+      assert.strictEqual(
+        err ? err.code : 0,
+        test[1],
+        test[0].join(" ") + ": " + stderr
+      );
+      assert.strictEqual(stdout, "");
+      if (test[2]) {
+        assert.ok(stderr.indexOf(test[2]) !== -1, stderr);
+        assert.ok(stderr.indexOf("Usage: if-ver") !== -1, stderr);
+      } else {
+        assert.strictEqual(stderr, "");
+      }
+      next();
+    }
+  );
+}
 
-process.argv = ["", "./index.js", "-gt", "0.1"];
-ifVer.run();
-
-process.argv = ["", "./index.js", "-lt", "1000000"];
-ifVer.run();
-
-process.argv = ["", "./index.js", "-eq", "0.1"];
-ifVer.run();
-
-process.argv = ["", "./index.js"];
-ifVer.run();
-
-// if the script got here, then all tests passed
-console.log("All tests pass");
+next();
