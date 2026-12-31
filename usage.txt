@@ -6,6 +6,7 @@ The main purpose of this script is to make it easier to only run scripts if the 
 Use one to three decimal components with an optional leading v.
 Missing components default to zero: 4.2 means 4.2.0, not a wildcard.
 Leading zeros, prerelease labels and build metadata are not accepted.
+The running Node.js version is compared without prerelease or build suffixes.
 
 Exit status: 0 for true, 1 for false, 2 for invalid input.
 

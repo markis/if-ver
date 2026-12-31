@@ -48,33 +48,45 @@ assert.throws(function () {
   compare("4", "asdf", "4");
 }, /Invalid comparison operator "asdf"/);
 
-function execute(args, status, message) {
-  var result = require("child_process").spawnSync(process.execPath, args, {
-    cwd: __dirname,
-    encoding: "utf8",
-  });
-  assert.ifError(result.error);
-  assert.strictEqual(
-    result.status,
-    status,
-    args.join(" ") + ": " + result.stderr
-  );
-  assert.strictEqual(result.stdout, "");
-  if (message) {
-    assert.ok(result.stderr.includes(message), result.stderr);
-    assert.ok(result.stderr.includes("Usage: if-ver"), result.stderr);
-  } else {
-    assert.strictEqual(result.stderr, "");
+// execFile predates spawnSync and works on Node 0.6.
+var runtime = process.version.split(/[-+]/)[0];
+var cases = [
+  [["index.js", "-eq", runtime], 0],
+  [["index.js", "-ne", runtime], 1],
+  [["index.js"], 2, "Expected"],
+  [["index.js", "-lt", "4", "extra"], 2, "Expected"],
+  [["index.js", "-bad", "4"], 2, "Invalid comparison"],
+  [["index.js", "-eq", "4abc"], 2, '"4abc"'],
+  [["-e", "require('./index')"], 0],
+  [["-e", "process.argv[1] = '/app/index.js'; require('./index')"], 0],
+];
+
+function next() {
+  if (!cases.length) {
+    console.log("All tests pass");
+    return;
   }
+  var test = cases.shift();
+  require("child_process").execFile(
+    process.execPath,
+    test[0],
+    { cwd: __dirname },
+    function (err, stdout, stderr) {
+      assert.strictEqual(
+        err ? err.code : 0,
+        test[1],
+        test[0].join(" ") + ": " + stderr
+      );
+      assert.strictEqual(stdout, "");
+      if (test[2]) {
+        assert.ok(stderr.indexOf(test[2]) !== -1, stderr);
+        assert.ok(stderr.indexOf("Usage: if-ver") !== -1, stderr);
+      } else {
+        assert.strictEqual(stderr, "");
+      }
+      next();
+    }
+  );
 }
 
-execute(["index.js", "-eq", process.version], 0);
-execute(["index.js", "-ne", process.version], 1);
-execute(["index.js"], 2, "Expected");
-execute(["index.js", "-lt", "4", "extra"], 2, "Expected");
-execute(["index.js", "-bad", "4"], 2, "Invalid comparison");
-execute(["index.js", "-eq", "4abc"], 2, '"4abc"');
-execute(["-e", "require('./index')"], 0);
-execute(["-e", "process.argv[1] = '/app/index.js'; require('./index')"], 0);
-
-console.log("All tests pass");
+next();

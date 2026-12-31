@@ -2,13 +2,15 @@
 
 function run() {
   var args = process.argv.slice(2);
+  var runtime = process.version.replace(/[-+].*$/, "");
+  var status;
   try {
     if (args.length !== 2) {
       throw new Error("Expected a comparison operator and a version");
     }
-    process.exitCode = ifVersion(process.version, args[0], args[1]) ? 0 : 1;
+    status = ifVersion(runtime, args[0], args[1]) ? 0 : 1;
   } catch (err) {
-    process.exitCode = 2;
+    status = 2;
     process.stderr.write(err.message + "\n\n");
     try {
       process.stderr.write(
@@ -22,6 +24,12 @@ function run() {
         "Cannot read usage.txt: " + readError.message + "\n"
       );
     }
+  }
+  // Early Node releases ignore process.exitCode.
+  if (/^v0\.([6-9]|10|11)\./.test(runtime)) {
+    process.exit(status);
+  } else {
+    process.exitCode = status;
   }
 }
 

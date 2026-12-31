@@ -29,6 +29,8 @@ if-ver [comparison-operator] [release-version]
 Use one to three decimal components with an optional leading `v`.
 Missing components default to zero: `4.2` means `4.2.0`, not a wildcard.
 Leading zeros, prerelease labels and build metadata are not accepted.
+For the running Node.js executable only, suffixes are ignored:
+`v22.0.0-rc.1` compares as `22.0.0`.
 
 Exit status: 0 for true, 1 for false, 2 for invalid input.
 
