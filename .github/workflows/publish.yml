@@ -8,11 +8,14 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
   verify:
     uses: ./.github/workflows/test.yml
 
   publish:
-    needs: verify
+    needs: [check, verify]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -21,11 +24,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      # Node (and the npm that publishes with OIDC) from .config/mise.toml
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          node-version: 26
-          registry-url: https://registry.npmjs.org
-          package-manager-cache: false
+          cache: false
       - name: Verify tag matches package version
         run: |
           expected="v$(node -p "require('./package.json').version")"

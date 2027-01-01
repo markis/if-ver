@@ -1,0 +1,30 @@
+/// hk config: the pre-commit hook, `hk check` and CI (markis/.github
+/// hk-check.yml) all run these steps, with tool versions pinned in
+/// .config/mise.toml. JS tools come from node_modules/.bin (see mise.toml), so
+/// run `npm ci` / `pnpm install` first. See https://hk.jdx.dev.
+amends "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Builtins.pkl"
+
+local linters = new Mapping {
+  ["prettier"] = (Builtins.prettier) { glob = List("**/*.js") }
+  ["eslint"] = (Builtins.eslint) { glob = List("**/*.js") }
+}
+
+steps {
+  ...linters
+
+  // Current Node only; test.yml runs test.js on every Node from 0.6 to 26.
+  ["test"] {
+    glob = List("**/*.js", "usage.txt", "package.json")
+    check = "node test.js"
+  }
+}
+
+// Checks only: the hook reports problems and changes nothing. Tests are left
+// to `hk check` and CI to keep commits fast.
+hooks {
+  ["pre-commit"] {
+    fix = false
+    steps = linters
+  }
+}
