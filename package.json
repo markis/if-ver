@@ -11,7 +11,7 @@
   },
   "files": [
     "index.js",
-    "LICENSE.md",
+    "LICENSE",
     "package.json",
     "README.md",
     "usage.txt"
